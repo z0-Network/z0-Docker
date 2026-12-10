@@ -1,0 +1,86 @@
+# z0 node with Docker Compose.
+#   docker compose up -d                           node only
+#   docker compose --profile exchange up -d        node and exchange wallet server
+#   docker compose --profile explorer up -d        node and block explorer
+# Settings: copy .env.example to .env.
+
+name: z0
+
+x-z0: &z0
+  image: ${Z0_IMAGE:-th0rigin/z0}:${Z0_VERSION:-0.1.0}
+  restart: unless-stopped
+  environment:
+    Z0_NETWORK: ${Z0_NETWORK:-main}
+  logging:
+    driver: json-file
+    options:
+      max-size: 20m
+      max-file: "5"
+
+services:
+  z0d:
+    <<: *z0
+    build: .
+    command: node
+    environment:
+      Z0_NETWORK: ${Z0_NETWORK:-main}
+      Z0_PEERS: ${Z0_PEERS:-}
+    ports:
+      - "${Z0_P2P_PORT:-9931}:9931"
+      - "127.0.0.1:${Z0_RPC_PORT:-9930}:9930"
+    volumes:
+      - node:/data
+    ulimits:
+      nofile: 8192
+    stop_grace_period: 2m
+    healthcheck:
+      test: ["CMD", "docker-entrypoint.sh", "health", "node"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15m
+
+  wallet-rpc:
+    <<: *z0
+    profiles: [exchange]
+    command: wallet-rpc
+    depends_on:
+      z0d:
+        condition: service_healthy
+    environment:
+      Z0_NETWORK: ${Z0_NETWORK:-main}
+      Z0_PROVER_MEMORY_GIB: ${Z0_PROVER_MEMORY_GIB:-6}
+    ports:
+      - "127.0.0.1:${Z0_WALLET_RPC_PORT:-9940}:9940"
+    volumes:
+      - wallet:/data
+      - node:/node:ro
+    secrets:
+      - z0_wallet_passphrase
+    healthcheck:
+      test: ["CMD", "docker-entrypoint.sh", "health", "wallet-rpc"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  explorer:
+    <<: *z0
+    profiles: [explorer]
+    command: ["explorer", "--history-file", "/data/history.jsonl"]
+    depends_on:
+      z0d:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${Z0_EXPLORER_PORT:-9950}:9950"
+    volumes:
+      - explorer:/data
+      - node:/node:ro
+
+volumes:
+  node:
+  wallet:
+  explorer:
+
+secrets:
+  z0_wallet_passphrase:
+    file: ./secrets/wallet-passphrase

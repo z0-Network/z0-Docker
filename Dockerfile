@@ -8,9 +8,10 @@
 ARG BASE=debian:13-slim
 
 FROM ${BASE} AS release
-ARG Z0_VERSION=0.1.0
+ARG Z0_VERSION=1.0.0
+ARG Z0_COMMIT=35c5c28
 ARG Z0_SHA256=
-ARG Z0_URL=https://github.com/z0-Network/z0/releases/download/v${Z0_VERSION}/z0-${Z0_VERSION}-x86_64-linux-gnu.tar.gz
+ARG Z0_URL=https://github.com/z0-Network/z0/releases/download/v${Z0_VERSION}/z0-${Z0_VERSION}-g${Z0_COMMIT}-x86_64-linux-gnu.tar.gz
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
  && rm -rf /var/lib/apt/lists/*

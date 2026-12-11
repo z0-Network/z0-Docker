@@ -1,7 +1,7 @@
 # z0 Docker
 
 Docker image and Compose setup for a z0 full node, the exchange wallet server and the block
-explorer. The image is built from the signed z0 Linux release archive.
+explorer. The image is built from the z0 Linux release archive.
 
 Image: `th0rigin/z0` on Docker Hub. Source of the binaries: https://github.com/z0-Network/z0
 
@@ -145,7 +145,7 @@ The volumes keep the chain and the wallet.
 From a release archive in `dist/`:
 
 ```
-cp z0-1.0.0-g35c5c28-x86_64-linux-gnu.tar.gz dist/
+cp z0-1.0.0-ge326b91-x86_64-linux-gnu.tar.gz dist/
 docker build -t th0rigin/z0:1.0.0 .
 ```
 

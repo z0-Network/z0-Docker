@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# z0 node image: z0d, z0-wallet, z0-wallet-rpc, pa2-prover and z0-explorer from the signed
+# z0 node image: z0d, z0-wallet, z0-wallet-rpc, pa2-prover and z0-explorer from the
 # Linux release archive.
 #
 # The archive is taken from dist/ when one is there, otherwise downloaded from the z0 release
@@ -9,7 +9,7 @@ ARG BASE=debian:13-slim
 
 FROM ${BASE} AS release
 ARG Z0_VERSION=1.0.0
-ARG Z0_COMMIT=35c5c28
+ARG Z0_COMMIT=e326b91
 ARG Z0_SHA256=
 ARG Z0_URL=https://github.com/z0-Network/z0/releases/download/v${Z0_VERSION}/z0-${Z0_VERSION}-g${Z0_COMMIT}-x86_64-linux-gnu.tar.gz
 RUN apt-get update \

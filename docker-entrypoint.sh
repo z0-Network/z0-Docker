@@ -7,8 +7,9 @@ data=/data
 node_dir=${Z0_NODE_DATA:-/node}
 node_url=${Z0_NODE_URL:-http://z0d:9930}
 
+# Main seeds, pinned by fingerprint, come from the release archive.
 case "$network" in
-    main) default_peers="seed1.z0.network:9931 seed2.z0.network:9931" ;;
+    main) default_peers=$(sed -n 's/^Z0D_PEERS=//p' /opt/z0/examples/main.env | head -n 1) ;;
     test) default_peers="seed1.z0.network:19931 seed2.z0.network:19931" ;;
     *) echo "Z0_NETWORK must be main or test" >&2; exit 2 ;;
 esac

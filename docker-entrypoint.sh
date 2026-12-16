@@ -16,15 +16,23 @@ esac
 
 die() { echo "$*" >&2; exit 1; }
 
+# The genesis is copied once. The suites follow the image, so an upgrade brings the keys of
+# the release it runs.
 install_bundle() {
-    [ -f "$data/genesis.json" ] && return 0
     src=/opt/z0/network
-    [ -f "$src/genesis.json" ] || die "this image has no network bundle: copy genesis.json, payment-suites/ and stake-suites/ into the data volume"
-    if [ -f "$src/genesis.json.sha256" ]; then
-        (cd "$src" && sha256sum -c --quiet genesis.json.sha256) || die "genesis.json does not match genesis.json.sha256"
+    if [ ! -f "$data/genesis.json" ]; then
+        [ -f "$src/genesis.json" ] || die "this image has no network bundle: copy genesis.json, payment-suites/ and stake-suites/ into the data volume"
+        if [ -f "$src/genesis.json.sha256" ]; then
+            (cd "$src" && sha256sum -c --quiet genesis.json.sha256) || die "genesis.json does not match genesis.json.sha256"
+        fi
+        cp -a "$src/genesis.json" "$data/"
+        echo "genesis installed in $data"
     fi
-    cp -a "$src/genesis.json" "$src/payment-suites" "$src/stake-suites" "$data/"
-    echo "network bundle installed in $data"
+    [ -d "$src/payment-suites" ] || return 0
+    for d in payment-suites stake-suites; do
+        mkdir -p "$data/$d"
+        cp -a "$src/$d/." "$data/$d/"
+    done
 }
 
 passphrase_file() {

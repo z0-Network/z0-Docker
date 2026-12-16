@@ -138,7 +138,8 @@ docker compose pull
 docker compose up -d
 ```
 
-The volumes keep the chain and the wallet.
+The volumes keep the chain and the wallet. At start the node takes the payment and stake
+suites of the image, so the keys always match the release.
 
 ## Build the image
 

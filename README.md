@@ -108,7 +108,7 @@ serve it publicly.
 
 | Variable | Default | |
 |---|---|---|
-| `Z0_VERSION` | 1.0.0 | image tag |
+| `Z0_VERSION` | 1.1.0 | image tag |
 | `Z0_NETWORK` | main | `main` or `test` |
 | `Z0_P2P_PORT` | 9931 | P2P port on the host |
 | `Z0_RPC_PORT` | 9930 | node RPC on 127.0.0.1 |
@@ -125,7 +125,7 @@ Volumes: `z0_node` (chain, RPC token, P2P identity), `z0_wallet` (wallet file, s
 ```
 docker volume create z0-node
 docker run -d --name z0d --restart unless-stopped \
-  -p 9931:9931 -p 127.0.0.1:9930:9930 -v z0-node:/data th0rigin/z0:1.0.0
+  -p 9931:9931 -p 127.0.0.1:9930:9930 -v z0-node:/data th0rigin/z0:1.1.0
 ```
 
 The image runs as user 10001. Commands: `node` (default), `wallet-rpc`, `explorer`,
@@ -145,17 +145,19 @@ The volumes keep the chain and the wallet.
 From a release archive in `dist/`:
 
 ```
-cp z0-1.0.0-ge326b91-x86_64-linux-gnu.tar.gz dist/
-docker build -t th0rigin/z0:1.0.0 .
+cp z0-1.1.0-g<commit>-x86_64-linux-gnu.tar.gz dist/
+docker build -t th0rigin/z0:1.1.0 .
 ```
 
 Or downloaded from the release page and checked against its SHA-256 from `SHA256SUMS`:
 
 ```
-docker build --build-arg Z0_VERSION=1.0.0 --build-arg Z0_SHA256=<sha256> -t th0rigin/z0:1.0.0 .
+docker build --build-arg Z0_VERSION=1.1.0 --build-arg Z0_COMMIT=<commit> --build-arg Z0_SHA256=<sha256> \
+  -t th0rigin/z0:1.1.0 .
 ```
 
-The build also checks every file of the archive against its own `SHA256SUMS`.
+The build also checks every file of the archive against its own `SHA256SUMS` and runs
+`z0d capabilities` in the image.
 
 ## License
 

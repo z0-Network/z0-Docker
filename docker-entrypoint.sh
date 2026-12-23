@@ -7,10 +7,11 @@ data=/data
 node_dir=${Z0_NODE_DATA:-/node}
 node_url=${Z0_NODE_URL:-http://z0d:9930}
 
-# Main seeds, pinned by fingerprint, come from the release archive.
+# Main seeds, pinned by fingerprint, come from the release archive. The node keeps them as a
+# fallback; Z0_PEERS replaces them with fixed peers.
 case "$network" in
-    main) default_peers=$(sed -n 's/^Z0D_PEERS=//p' /opt/z0/examples/main.env | head -n 1) ;;
-    test) default_peers="seed1.z0.network:19931 seed2.z0.network:19931" ;;
+    main) default_seeds=$(sed -n 's/^Z0D_ARGS=//p' /opt/z0/examples/main.env | head -n 1 | grep -o -- '--seed [^ ]*' | tr '\n' ' ') ;;
+    test) default_seeds="--seed seed1.z0.network:19931 --seed seed2.z0.network:19931" ;;
     *) echo "Z0_NETWORK must be main or test" >&2; exit 2 ;;
 esac
 
@@ -28,8 +29,8 @@ install_bundle() {
         cp -a "$src/genesis.json" "$data/"
         echo "genesis installed in $data"
     fi
-    [ -d "$src/payment-suites" ] || return 0
-    for d in payment-suites stake-suites; do
+    for d in payment-suites stake-suites epoch-roots; do
+        [ -d "$src/$d" ] || continue
         mkdir -p "$data/$d"
         cp -a "$src/$d/." "$data/$d/"
     done
@@ -48,10 +49,15 @@ role=${1:-node}
 case "$role" in
     node)
         install_bundle
+        if [ -n "${Z0_PEERS:-}" ]; then seeds=""; else seeds=$default_seeds; fi
         # shellcheck disable=SC2086
-        exec z0d --network "$network" ${Z0D_ARGS:-} "$data" 0.0.0.0:9930 0.0.0.0:9931 ${Z0_PEERS:-$default_peers} "$@"
+        exec z0d --network "$network" $seeds ${Z0D_ARGS:-} "$data" 0.0.0.0:9930 0.0.0.0:9931 ${Z0_PEERS:-} "$@"
         ;;
     wallet-rpc)
+        # The suite package of this release. Before block 40,320 run the previous package
+        # with the suite pinned (docs/exchanges.md, Upgrading): Z0_PA2_PACKAGE=pa2-main-d2g
+        # and Z0_WALLET_RPC_ARGS="--pa2-suite 3".
+        package=${Z0_PA2_PACKAGE:-pa2-$network-d2g8}
         wallet=${Z0_WALLET_FILE:-$data/wallet.json}
         [ -f "$wallet" ] || die "no wallet at $wallet: create one first (see README, Exchange wallet server)"
         pass=$(passphrase_file) || die "no passphrase: mount it as the secret z0_wallet_passphrase or set Z0_WALLET_PASSPHRASE_FILE"
@@ -69,8 +75,9 @@ case "$role" in
             --node-token-file "$node_dir/rpc-token" \
             --prover-kind pa2 \
             --pa2-prover /usr/local/bin/pa2-prover \
-            --pa2-keys "$node_dir/payment-suites/pa2-$network" \
-            --pa2-cache "$data/pa2-cache" \
+            --pa2-keys "$node_dir/payment-suites/$package" \
+            --pa2-cache "$data/pa2-cache/$package" \
+            ${Z0_WALLET_RPC_ARGS:-} \
             "$@"
         ;;
     explorer)

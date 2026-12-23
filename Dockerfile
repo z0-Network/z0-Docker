@@ -9,7 +9,7 @@
 ARG BASE=debian:13-slim
 
 FROM ${BASE} AS release
-ARG Z0_VERSION=1.1.3
+ARG Z0_VERSION=2.0.0
 ARG Z0_COMMIT=
 ARG Z0_SHA256=
 ARG Z0_URL=https://github.com/z0-Network/z0/releases/download/v${Z0_VERSION}/z0-${Z0_VERSION}-g${Z0_COMMIT}-x86_64-linux-gnu.tar.gz
@@ -31,7 +31,7 @@ RUN set -eu; \
     cd /z0 && sha256sum -c --quiet SHA256SUMS
 
 FROM ${BASE}
-ARG Z0_VERSION=1.1.3
+ARG Z0_VERSION=2.0.0
 LABEL org.opencontainers.image.title="z0" \
       org.opencontainers.image.description="z0 node, wallet server and block explorer" \
       org.opencontainers.image.vendor="z0 Network" \
@@ -49,7 +49,7 @@ COPY --from=release /z0/network/ /opt/z0/network/
 COPY --from=release /z0/examples/ /opt/z0/examples/
 COPY --from=release /z0/LICENSE /z0/THIRD_PARTY_NOTICES.md /z0/BUILDINFO /opt/z0/
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN z0d --version && z0d capabilities && grep -q "^Z0D_PEERS=." /opt/z0/examples/main.env
+RUN z0d --version && z0d capabilities && grep -q "^Z0D_ARGS=.*--seed " /opt/z0/examples/main.env
 
 ENV Z0_NETWORK=main
 USER z0

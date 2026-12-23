@@ -7,7 +7,7 @@
 name: z0
 
 x-z0: &z0
-  image: ${Z0_IMAGE:-th0rigin/z0}:${Z0_VERSION:-1.1.3}
+  image: ${Z0_IMAGE:-th0rigin/z0}:${Z0_VERSION:-2.0.0}
   restart: unless-stopped
   environment:
     Z0_NETWORK: ${Z0_NETWORK:-main}
@@ -31,7 +31,7 @@ services:
     volumes:
       - node:/data
     ulimits:
-      nofile: 8192
+      nofile: 65536
     stop_grace_period: 2m
     healthcheck:
       test: ["CMD", "docker-entrypoint.sh", "health", "node"]
@@ -50,6 +50,10 @@ services:
     environment:
       Z0_NETWORK: ${Z0_NETWORK:-main}
       Z0_PROVER_MEMORY_GIB: ${Z0_PROVER_MEMORY_GIB:-6}
+      Z0_PA2_PACKAGE: ${Z0_PA2_PACKAGE:-}
+      Z0_WALLET_RPC_ARGS: ${Z0_WALLET_RPC_ARGS:-}
+    ulimits:
+      nofile: 65536
     ports:
       - "127.0.0.1:${Z0_WALLET_RPC_PORT:-9940}:9940"
     volumes:

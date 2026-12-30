@@ -54,10 +54,9 @@ case "$role" in
         exec z0d --network "$network" $seeds ${Z0D_ARGS:-} "$data" 0.0.0.0:9930 0.0.0.0:9931 ${Z0_PEERS:-} "$@"
         ;;
     wallet-rpc)
-        # The suite package of this release. Before block 40,320 run the previous package
-        # with the suite pinned (docs/exchanges.md, Upgrading): Z0_PA2_PACKAGE=pa2-main-d2g
-        # and Z0_WALLET_RPC_ARGS="--pa2-suite 3".
+        # Suite 4 and, from block 60,480, suite 5. The server changes over by itself.
         package=${Z0_PA2_PACKAGE:-pa2-$network-d2g8}
+        next=${Z0_PA2_NEXT_PACKAGE:-pa2-$network-d2w}
         wallet=${Z0_WALLET_FILE:-$data/wallet.json}
         [ -f "$wallet" ] || die "no wallet at $wallet: create one first (see README, Exchange wallet server)"
         pass=$(passphrase_file) || die "no passphrase: mount it as the secret z0_wallet_passphrase or set Z0_WALLET_PASSPHRASE_FILE"
@@ -76,6 +75,7 @@ case "$role" in
             --prover-kind pa2 \
             --pa2-prover /usr/local/bin/pa2-prover \
             --pa2-keys "$node_dir/payment-suites/$package" \
+            --pa2-next-keys "$node_dir/payment-suites/$next" \
             --pa2-cache "$data/pa2-cache/$package" \
             ${Z0_WALLET_RPC_ARGS:-} \
             "$@"

@@ -7,7 +7,7 @@
 name: z0
 
 x-z0: &z0
-  image: ${Z0_IMAGE:-th0rigin/z0}:${Z0_VERSION:-2.0.0}
+  image: ${Z0_IMAGE:-th0rigin/z0}:${Z0_VERSION:-3.0.0}
   restart: unless-stopped
   environment:
     Z0_NETWORK: ${Z0_NETWORK:-main}
@@ -51,6 +51,7 @@ services:
       Z0_NETWORK: ${Z0_NETWORK:-main}
       Z0_PROVER_MEMORY_GIB: ${Z0_PROVER_MEMORY_GIB:-6}
       Z0_PA2_PACKAGE: ${Z0_PA2_PACKAGE:-}
+      Z0_PA2_NEXT_PACKAGE: ${Z0_PA2_NEXT_PACKAGE:-}
       Z0_WALLET_RPC_ARGS: ${Z0_WALLET_RPC_ARGS:-}
     ulimits:
       nofile: 65536

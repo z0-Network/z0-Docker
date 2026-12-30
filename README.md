@@ -108,7 +108,7 @@ serve it publicly.
 
 | Variable | Default | |
 |---|---|---|
-| `Z0_VERSION` | 2.0.0 | image tag |
+| `Z0_VERSION` | 3.0.0 | image tag |
 | `Z0_NETWORK` | main | `main` or `test` |
 | `Z0_P2P_PORT` | 9931 | P2P port on the host |
 | `Z0_RPC_PORT` | 9930 | node RPC on 127.0.0.1 |
@@ -116,8 +116,9 @@ serve it publicly.
 | `Z0_EXPLORER_PORT` | 9950 | explorer on 127.0.0.1 |
 | `Z0_PEERS` | seed nodes | peers as `host:port` or `host:port#fingerprint`, space separated |
 | `Z0_PROVER_MEMORY_GIB` | 6 | memory of one withdrawal proof |
-| `Z0_PA2_PACKAGE` | `pa2-main-d2g8` | key package of the wallet server (`pa2-main-d2g` before block 40,320) |
-| `Z0_WALLET_RPC_ARGS` | | extra wallet server flags, such as `--pa2-suite 3` before block 40,320 |
+| `Z0_PA2_PACKAGE` | `pa2-main-d2g8` | key package of the wallet server |
+| `Z0_PA2_NEXT_PACKAGE` | `pa2-main-d2w` | key package from block 60,480 |
+| `Z0_WALLET_RPC_ARGS` | | extra wallet server flags |
 
 Volumes: `z0_node` (chain, RPC token, P2P identity), `z0_wallet` (wallet file, server token),
 `z0_explorer` (explorer history). Back up `z0_wallet`, and keep the recovery words apart from it.
@@ -127,7 +128,7 @@ Volumes: `z0_node` (chain, RPC token, P2P identity), `z0_wallet` (wallet file, s
 ```
 docker volume create z0-node
 docker run -d --name z0d --restart unless-stopped \
-  -p 9931:9931 -p 127.0.0.1:9930:9930 -v z0-node:/data th0rigin/z0:2.0.0
+  -p 9931:9931 -p 127.0.0.1:9930:9930 -v z0-node:/data th0rigin/z0:3.0.0
 ```
 
 The image runs as user 10001. Commands: `node` (default), `wallet-rpc`, `explorer`,
@@ -143,24 +144,25 @@ docker compose up -d
 The volumes keep the chain and the wallet. At start the node takes the payment, stake and
 epoch packages of the image, so the keys always match the release.
 
-2.0.0 is a network upgrade at height 40,320. The wallet server crosses it in two steps
-(z0 docs/exchanges.md, Upgrading): before the fork run with `Z0_PA2_PACKAGE=pa2-main-d2g` and
-`Z0_WALLET_RPC_ARGS="--pa2-suite 3"`; from block 40,320 remove both, so it proves with suite 4.
+3.0.0 is a network upgrade at blocks 60,480 (2 January 2027), 63,360 and 72,000. A node older
+than 3.0.0 stops following the chain at block 60,480. The wallet server proves with suite 4 until
+that block and with suite 5 from there, with no restart. Remove `Z0_PA2_PACKAGE` and
+`--pa2-suite` from `.env` if they are still set from an earlier upgrade.
 
 ## Build the image
 
 From a release archive in `dist/`:
 
 ```
-cp z0-2.0.0-g<commit>-x86_64-linux-gnu.tar.gz dist/
-docker build -t th0rigin/z0:2.0.0 .
+cp z0-3.0.0-g<commit>-x86_64-linux-gnu.tar.gz dist/
+docker build -t th0rigin/z0:3.0.0 .
 ```
 
 Or downloaded from the release page and checked against its SHA-256 from `SHA256SUMS`:
 
 ```
-docker build --build-arg Z0_VERSION=2.0.0 --build-arg Z0_COMMIT=<commit> --build-arg Z0_SHA256=<sha256> \
-  -t th0rigin/z0:2.0.0 .
+docker build --build-arg Z0_VERSION=3.0.0 --build-arg Z0_COMMIT=<commit> --build-arg Z0_SHA256=<sha256> \
+  -t th0rigin/z0:3.0.0 .
 ```
 
 The build also checks every file of the archive against its own `SHA256SUMS` and runs
